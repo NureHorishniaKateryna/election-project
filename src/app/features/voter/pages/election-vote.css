@@ -1,0 +1,100 @@
+/* каркас сторінки */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+.toolbar { padding: 0; }
+.toolbar-inner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+}
+.page-title { font-size: 22px; font-weight: 600; margin: 0; }
+.spacer { flex: 1 1 auto; }
+
+/* стани */
+.loading {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px; color: rgba(0,0,0,.6);
+}
+.empty { padding: 16px; }
+
+/* шапка виборів */
+.head-card { margin: 16px 0 12px; }
+.head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.title { font-size: 18px; font-weight: 600; margin: 0; }
+.sub { color: rgba(0,0,0,.7); }
+.status { text-align: right; }
+.chip-ok mat-icon { margin-right: 6px; }
+
+/* довідка */
+.info { margin-top: 8px; }
+.info-title { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 6px; }
+.steps { margin: 0; padding-left: 18px; color: rgba(0,0,0,.78); }
+
+/* блоки */
+.card { margin-top: 12px; }
+.card-title { margin: 0 0 8px; font-weight: 600; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.salt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.salt-line { display: flex; gap: 8px; align-items: center; }
+.hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: rgba(0,0,0,.85); }
+
+.actions { margin-top: 8px; display: flex; gap: 8px; }
+
+.msg {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-variant);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* результати */
+.results { display: grid; gap: 8px; margin-top: 8px; }
+.res-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+}
+.votes { font-weight: 600; }
+.warn {
+  display: flex; align-items: center; gap: 8px; margin-top: 20px; margin-bottom: 20px;
+}
+
+/* адаптив */
+@media (max-width: 720px) {
+  .toolbar-inner { min-height: 56px; }
+  .page { padding: 0 12px 24px; }
+}
+.btn-spinner {
+  margin-right: 8px;
+}
+.loading-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}

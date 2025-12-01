@@ -1,0 +1,169 @@
+<mat-toolbar color="primary" class="toolbar">
+  <div class="toolbar-inner page">
+    <h1 class="page-title">Деталі виборів</h1>
+    <span class="spacer"></span>
+    <a mat-stroked-button routerLink="/admin/elections">
+      <mat-icon>arrow_back</mat-icon> До списку
+    </a>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  @if (loading()) {
+    <div class="loading">
+      <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+      <span>Завантаження…</span>
+    </div>
+  } @else {
+    @if (!e()) {
+      <mat-card class="empty">
+        Вибори не знайдено.
+        <a routerLink="/admin/elections" class="link">Повернутися до списку</a>
+      </mat-card>
+    } @else {
+
+      <!-- Шапка виборів -->
+      <mat-card class="head-card">
+        <div class="head">
+          <div>
+            <div class="title">{{ e()!.name }}</div>
+            <div class="sub">ID виборів: {{ e()!.id }}</div>
+          </div>
+
+          <div class="meta">
+            <mat-chip
+              [color]="status()==='Commit' ? 'warn' :
+                 (status()==='Reveal' ? 'accent' :
+                 (status()==='Завершено' ? undefined : 'primary'))">
+              {{ status() }}
+            </mat-chip>
+          </div>
+        </div>
+
+        <mat-divider class="md"></mat-divider>
+
+        <div class="grid2">
+          <div>Початок голосування: <b>{{ startDate() }}</b></div>
+          <div>Кінець commit-фази: <b>{{ commitDeadline() }}</b></div>
+          <div>Кінець reveal-фази: <b>{{ revealDeadline() }}</b></div>
+          <div class="full">
+            Кандидати:
+            <span class="mono">
+        @if (e()!.candidateIds?.length) {
+          @for (id of e()!.candidateIds; track id) {
+            <span class="pill">{{ candidateLabel(id) }}</span>
+          }
+        } @else { — }
+      </span>
+          </div>
+          <div class="full">
+            Обмеження за адресами (gating): <b>{{ e()!.gatingEnabled ? 'увімкнено' : 'вимкнено' }}</b>
+          </div>
+        </div>
+      </mat-card>
+
+
+      <!-- Блок пояснення -->
+      <mat-card class="info">
+        <div class="info-title"><mat-icon>info</mat-icon> Як читати цю сторінку</div>
+        <ul class="info-list">
+          <li><b>Виборці</b> — хто має право голосу. Тут можна <i>надати</i> або <i>відкликати</i> доступ за адресами гаманців (0x…).</li>
+          <li><b>Результати</b> — поточний підрахунок голосів за кандидатами. Імена кандидатів показуються, якщо їх було збережено під час створення виборів.</li>
+        </ul>
+      </mat-card>
+
+      <!-- Вкладки -->
+      <mat-tab-group [(selectedIndex)]="tabIndex">
+        <!-- Виборці -->
+      <mat-tab label="Виборці">
+        <div class="tab-pad">
+          <mat-card class="panel">
+            <h3 class="panel-title">Керування доступом</h3>
+            <div class="hint">
+              Вкажіть адреси у форматі <code>0x…</code> через кому або з нового рядка.
+              <br>Після надання/відкликання доступу відповідний запис з’явиться у <b>Журналі</b>.
+            </div>
+
+            <div class="voters-grid">
+              <mat-form-field appearance="outline" class="ta">
+                <mat-label>Список адрес</mat-label>
+                <textarea
+                  matInput
+                  rows="4"
+                  [(ngModel)]="addressesRaw"
+                  placeholder="0x..., 0x..., 0x..."
+                ></textarea>
+              </mat-form-field>
+
+              <div class="btns">
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  (click)="grant()"
+                  [disabled]="processingGrant || processingRevoke"
+                >
+                  @if (processingGrant) {
+                    <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                  }
+                  <span>Надати доступ</span>
+                </button>
+
+                <button
+                  mat-stroked-button
+                  color="warn"
+                  (click)="revoke()"
+                  [disabled]="processingGrant || processingRevoke"
+                >
+                  @if (processingRevoke) {
+                    <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                  }
+                  <span>Відкликати доступ</span>
+                </button>
+              </div>
+            </div>
+
+            @if (processingGrant || processingRevoke) {
+              <div class="loading-inline">
+                <mat-progress-spinner mode="indeterminate" diameter="20"></mat-progress-spinner>
+                <span>
+            {{ processingGrant ? 'Надаємо доступ…' : 'Відкликаємо доступ…' }}
+          </span>
+              </div>
+            }
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Результати -->
+      <mat-tab label="Результати">
+        <div class="tab-pad">
+          <mat-card class="panel table-card">
+            <div class="hint">Підрахунок формується з розкритих (reveal) голосів.</div>
+
+            <table mat-table [dataSource]="results()" class="table mat-elevation-z1">
+              <ng-container matColumnDef="candidate">
+                <th mat-header-cell *matHeaderCellDef> Кандидат </th>
+                <td mat-cell *matCellDef="let r"> {{ candidateLabel(r.candidateId) }} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="votes">
+                <th mat-header-cell *matHeaderCellDef> Голоси </th>
+                <td mat-cell *matCellDef="let r"> {{ r.votes }} </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedResults"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedResults;"></tr>
+
+              @if (results().length === 0) {
+                <tr class="no-rows">
+                  <td colspan="2">Немає голосів.</td>
+                </tr>
+              }
+            </table>
+          </mat-card>
+        </div>
+      </mat-tab>
+      </mat-tab-group>
+    }
+  }
+</div>

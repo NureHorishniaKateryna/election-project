@@ -1,0 +1,47 @@
+<mat-toolbar color="primary" class="toolbar">
+  <div class="toolbar-inner page">
+    <h1 class="page-title">Вхід</h1>
+    <span class="spacer"></span>
+    <a mat-stroked-button routerLink="/auth/register">
+      Зареєструватися
+    </a>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  <mat-card class="form-card">
+    <h2 class="title">Увійти до системи</h2>
+    <p class="subtitle">
+      Введи email та пароль, які використовував(ла) під час реєстрації.
+    </p>
+
+    @if (error) {
+      <mat-card class="alert error">{{ error }}</mat-card>
+    }
+
+    <form (ngSubmit)="submit()" class="form">
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" [(ngModel)]="email" name="email" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Пароль</mat-label>
+        <input matInput type="password" [(ngModel)]="password" name="password" required />
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" class="submit" type="submit" [disabled]="loading">
+        @if (loading) {
+          <mat-progress-spinner mode="indeterminate" diameter="18"></mat-progress-spinner>
+        } @else {
+          Увійти
+        }
+      </button>
+    </form>
+
+    <p class="small">
+      Ще немає акаунта?
+      <a routerLink="/auth/register">Створити акаунт</a>
+    </p>
+  </mat-card>
+</div>

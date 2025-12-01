@@ -1,0 +1,198 @@
+<mat-toolbar color="primary" class="toolbar">
+  <div class="toolbar-inner page">
+    <h1 class="page-title">Голосування</h1>
+    <span class="spacer"></span>
+    <a mat-stroked-button routerLink="/elections">
+      <mat-icon>arrow_back</mat-icon> До списку
+    </a>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  @if (loading()) {
+    <div class="loading">
+      <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+      <span>Завантаження…</span>
+    </div>
+  } @else {
+    @if (!e()) {
+      <mat-card class="empty">Вибори не знайдено.</mat-card>
+    } @else {
+
+      <!-- Заголовок -->
+      <mat-card class="head-card">
+        <div class="head">
+          <div>
+            <div class="title">{{ e()!.name }}</div>
+            <div class="sub">Період: {{ period() }}</div>
+            <div class="sub">
+              Статус:
+              <b>{{ isFinalized() ? 'Завершено' : 'Активні вибори' }}</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Гаманець -->
+        <div class="wallet">
+          @if (!wallet.isConnected()) {
+            <div class="warn">
+              <mat-icon>warning</mat-icon>
+              Підключіть MetaMask, щоб проголосувати.
+            </div>
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="connectWalletFromPage()"
+              [disabled]="connecting"
+            >
+              <mat-icon>account_balance_wallet</mat-icon>
+              Підключити MetaMask
+            </button>
+          } @else {
+            <mat-chip color="primary" selected class="chip-ok" matTooltip="Адреса підключеного гаманця">
+              <mat-icon>account_balance_wallet</mat-icon>
+              {{ wallet.getAddress() }}
+            </mat-chip>
+          }
+        </div>
+      </mat-card>
+
+      <!-- Довідка -->
+      <mat-card class="info">
+        <div class="info-title"><mat-icon>info</mat-icon> Як це працює</div>
+        <ol class="steps">
+          <li><b>Commit:</b> обери кандидата → генерується <i>commitHash</i> (хеш від id + salt) → надсилаємо хеш.</li>
+          <li><b>Reveal:</b> після дедлайну commit введи той самий id та salt → система звірить хеш і зарахує голос.</li>
+          <li><b>Salt</b> зберігається локально в браузері, щоб не втратити дані для reveal.</li>
+        </ol>
+      </mat-card>
+
+      @if (msg()) {
+        <mat-card class="msg">{{ msg() }}</mat-card>
+      }
+
+      <!-- COMMIT: показуем, если выборы еще не финализированы -->
+      @if (!isFinalized()) {
+        <mat-card class="card">
+          <h3 class="card-title">Приховане голосування (commit)</h3>
+
+          <div class="form-grid">
+            @if (Object.keys(candidateMap).length) {
+              <mat-form-field appearance="outline">
+                <mat-label>Кандидат</mat-label>
+                <mat-select [(ngModel)]="candidateId" name="candSelect">
+                  @for (id of e()!.candidateIds; track id) {
+                    <mat-option [value]="id">{{ candidateLabel(id) }}</mat-option>
+                  }
+                </mat-select>
+                <mat-hint>Вибери ім’я кандидата</mat-hint>
+              </mat-form-field>
+            } @else {
+              <mat-form-field appearance="outline">
+                <mat-label>Кандидат (id)</mat-label>
+                <input matInput type="number" [(ngModel)]="candidateId" />
+                <mat-hint>Немає локальних імен — введи id кандидата</mat-hint>
+              </mat-form-field>
+            }
+
+            <div class="salt-row">
+              <div class="salt-line">
+                <span>Salt:</span>
+                <code>{{ salt || '—' }}</code>
+              </div>
+            </div>
+
+            <div class="hash">
+              CommitHash: <code>{{ lastCommitHash || '—' }}</code>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="sendCommit()"
+              [disabled]="committing || !wallet.isConnected()"
+            >
+              @if (committing) {
+                <mat-progress-spinner
+                  mode="indeterminate"
+                  diameter="18"
+                  class="btn-spinner"
+                ></mat-progress-spinner>
+              }
+              <span>Надіслати commit</span>
+            </button>
+          </div>
+
+        </mat-card>
+
+        <!-- REVEAL: тоже просто по флагу finalized -->
+        <mat-card class="card">
+          <h3 class="card-title">Розкриття голосу (reveal)</h3>
+          <div class="hint">
+            Якщо голосували з цього браузера, дані (candidateId, salt) вже збережені.
+            Якщо ні — введіть їх вручну нижче.
+          </div>
+
+          <div class="form-grid">
+            @if (Object.keys(candidateMap).length) {
+              <mat-form-field appearance="outline">
+                <mat-label>Кандидат</mat-label>
+                <mat-select [(ngModel)]="candidateId" name="candSelectReveal">
+                  @for (id of e()!.candidateIds; track id) {
+                    <mat-option [value]="id">{{ candidateLabel(id) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            } @else {
+              <mat-form-field appearance="outline">
+                <mat-label>Кандидат (id)</mat-label>
+                <input matInput type="number" [(ngModel)]="candidateId" />
+              </mat-form-field>
+            }
+
+            <mat-form-field appearance="outline">
+              <mat-label>Salt</mat-label>
+              <input matInput [(ngModel)]="salt" />
+            </mat-form-field>
+          </div>
+
+          <div class="actions">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="sendReveal()"
+              [disabled]="revealing || !wallet.isConnected()"
+            >
+              @if (revealing) {
+                <mat-progress-spinner
+                  mode="indeterminate"
+                  diameter="18"
+                  class="btn-spinner"
+                ></mat-progress-spinner>
+              }
+              <span>Розкрити голос</span>
+            </button>
+          </div>
+
+        </mat-card>
+      }
+
+      <!-- РЕЗУЛЬТАТИ: тільки коли finalized === true -->
+      @if (isFinalized()) {
+        <mat-card class="card">
+          <h3 class="card-title">Результати</h3>
+          <div class="results">
+            @for (id of e()!.candidateIds; track id) {
+              <div class="res-row mat-elevation-z1">
+                <div>{{ candidateLabel(id) }}</div>
+                <!-- тут при бажанні можна показати votes -->
+              </div>
+            }
+          </div>
+        </mat-card>
+      }
+    }
+  }
+</div>

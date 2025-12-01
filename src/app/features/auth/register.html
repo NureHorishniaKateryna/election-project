@@ -1,0 +1,52 @@
+<mat-toolbar color="primary" class="toolbar">
+  <div class="toolbar-inner page">
+    <h1 class="page-title">Реєстрація</h1>
+    <span class="spacer"></span>
+    <a mat-stroked-button routerLink="/auth/login">
+      Увійти
+    </a>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  <mat-card class="form-card">
+    <h2 class="title">Створення акаунта</h2>
+    <p class="subtitle">
+      Вкажи email, пароль та адресу гаманця, з якої будеш голосувати.
+    </p>
+
+    @if (error) {
+      <mat-card class="alert error">{{ error }}</mat-card>
+    }
+
+    <form (ngSubmit)="submit()" class="form">
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" [(ngModel)]="email" name="email" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Пароль</mat-label>
+        <input matInput type="password" [(ngModel)]="password" name="password" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Адреса гаманця (0x…)</mat-label>
+        <input matInput [(ngModel)]="walletAddress" name="walletAddress" required />
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" class="submit" type="submit" [disabled]="loading">
+        @if (loading) {
+          <mat-progress-spinner mode="indeterminate" diameter="18"></mat-progress-spinner>
+        } @else {
+          Зареєструватися
+        }
+      </button>
+    </form>
+
+    <p class="small">
+      Уже маєш акаунт?
+      <a routerLink="/auth/login">Увійти</a>
+    </p>
+  </mat-card>
+</div>

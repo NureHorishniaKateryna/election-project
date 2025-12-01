@@ -1,0 +1,161 @@
+<mat-toolbar color="primary" class="toolbar">
+  <div class="toolbar-inner page">
+    <h1 class="page-title">Створення виборів</h1>
+    <span class="spacer"></span>
+    <a mat-stroked-button routerLink="/admin/elections">
+      <mat-icon>arrow_back</mat-icon> До списку
+    </a>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  @if (error) {
+    <mat-card class="alert error">{{ error }}</mat-card>
+  }
+
+  <form class="form" (ngSubmit)="submit()">
+    <mat-card class="panel">
+      <div class="grid-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Назва виборів</mat-label>
+          <input matInput [(ngModel)]="name" name="name" required />
+          <mat-hint>Напр., “Вибори старости групи”</mat-hint>
+        </mat-form-field>
+
+<!--        <mat-slide-toggle [(ngModel)]="gatingEnabled" name="gating"-->
+<!--                          matTooltip="Лише адреси зі списку виборців зможуть голосувати">-->
+<!--          Обмеження за адресами (gating)-->
+<!--        </mat-slide-toggle>-->
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="hint">
+        <b>Як працює таймлайн:</b> <br/>
+        <b>Початок голосування</b> — з цього моменту можна надсилати приховані голоси (commit).<br/>
+        <b>Кінець подання голосів (Commit)</b> — після цього нові комміти заборонені.<br/>
+        <b>Кінець розкриття голосів (Reveal)</b> — дедлайн для розкриття свого голосу; далі вибори завершені.
+      </div>
+
+      <div class="grid-3">
+        <!-- START -->
+        <div class="dt-block">
+          <div class="dt-title">Початок голосування</div>
+          <mat-form-field appearance="outline">
+            <mat-label>Дата</mat-label>
+            <input matInput [matDatepicker]="p1" [(ngModel)]="startDate" name="startDate">
+            <mat-datepicker-toggle matSuffix [for]="p1"></mat-datepicker-toggle>
+            <mat-datepicker #p1></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Час (HH:MM)</mat-label>
+            <input matInput type="time" [(ngModel)]="startTimeStr" name="startTimeStr">
+          </mat-form-field>
+
+          <div class="unix muted">UNIX: {{ startEpoch() ?? '—' }}</div>
+        </div>
+
+        <!-- COMMIT -->
+        <div class="dt-block">
+          <div class="dt-title">Кінець подання голосів (Commit)</div>
+          <mat-form-field appearance="outline">
+            <mat-label>Дата</mat-label>
+            <input matInput [matDatepicker]="p2" [(ngModel)]="commitDate" name="commitDate">
+            <mat-datepicker-toggle matSuffix [for]="p2"></mat-datepicker-toggle>
+            <mat-datepicker #p2></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Час (HH:MM)</mat-label>
+            <input matInput type="time" [(ngModel)]="commitTimeStr" name="commitTimeStr">
+          </mat-form-field>
+
+          <div class="unix muted">UNIX: {{ commitEpoch() ?? '—' }}</div>
+        </div>
+
+        <!-- REVEAL -->
+        <div class="dt-block">
+          <div class="dt-title">Кінець розкриття голосів (Reveal)</div>
+          <mat-form-field appearance="outline">
+            <mat-label>Дата</mat-label>
+            <input matInput [matDatepicker]="p3" [(ngModel)]="revealDate" name="revealDate">
+            <mat-datepicker-toggle matSuffix [for]="p3"></mat-datepicker-toggle>
+            <mat-datepicker #p3></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Час (HH:MM)</mat-label>
+            <input matInput type="time" [(ngModel)]="revealTimeStr" name="revealTimeStr">
+          </mat-form-field>
+
+          <div class="unix muted">UNIX: {{ revealEpoch() ?? '—' }}</div>
+        </div>
+      </div>
+
+      <div class="actions-left">
+        <button mat-stroked-button type="button" (click)="fillWithNowOffsets()">
+          <mat-icon>schedule</mat-icon>
+          Заповнити від “зараз”
+        </button>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel">
+      <div class="grid-2">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Кандидати (імена)</mat-label>
+          <input
+            matInput
+            [(ngModel)]="candidateInput"
+            name="candInput"
+            placeholder="Введи ім’я та натисни Enter або кому"
+            (keydown)="onCandidateKeyDown($event)"
+          />
+          <mat-hint>Імена автоматично мапляться на ідентифікатори 1..N</mat-hint>
+        </mat-form-field>
+
+        <div class="checks">
+          <div>Часи валідні:
+            <b [class.ok]="validTimes()" [class.bad]="!validTimes()">
+              {{ validTimes() ? 'так' : 'ні' }}
+            </b>
+          </div>
+          <div>Кандидати валідні:
+            <b [class.ok]="validCandidates()" [class.bad]="!validCandidates()">
+              {{ validCandidates() ? 'так' : 'ні' }}
+            </b>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <mat-chip-set>
+          @for (c of candidateNames; track c) {
+            <mat-chip [removable]="true" (removed)="removeCandidate(c)">
+              {{ c }}
+              <button matChipRemove mat-icon-button aria-label="Видалити">
+                <mat-icon>close</mat-icon>
+              </button>
+            </mat-chip>
+          }
+        </mat-chip-set>
+      </div>
+
+      @if (candidateNames.length) {
+        <div class="mapping muted">
+          Мапінг id→ім’я (який піде в систему):&nbsp;
+          @for (c of candidateNames; let i = $index; track c) {
+            <code>{{ i + 1 }}: {{ c }}</code>&nbsp;
+          }
+        </div>
+      }
+    </mat-card>
+
+    <div class="form-actions">
+      <button mat-raised-button color="primary" [disabled]="submitting || !canSubmit()" type="submit">
+        @if (submitting) { Створення… } @else { Створити }
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,45 @@
+/* каркас */
+.page { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
+.toolbar { padding: 0; }
+.toolbar-inner { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.page-title { font-size: 22px; font-weight: 600; margin: 0; }
+.spacer { flex: 1 1 auto; }
+
+/* панелі */
+.panel { margin-top: 12px; }
+.hint { color: rgba(0,0,0,.78); margin-bottom: 10px; }
+
+/* гріди */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.dt-block { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.dt-title { font-weight: 600; }
+
+.unix { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.actions-left { margin-top: 4px; }
+.form-actions { margin-top: 12px; }
+
+.checks { display: flex; gap: 16px; color: #444; }
+.checks b.ok { color: #2e7d32; }
+.checks b.bad { color: #c62828; }
+
+.chips { margin-top: 8px; }
+.mapping { margin-top: 6px; }
+.muted { color: rgba(0,0,0,.6); }
+.w-full { width: 100%; }
+
+/* алерти */
+.alert { padding: 10px 12px; }
+.alert.error {
+  border: 1px solid #ffcdd2; background: #ffebee; color: #c62828; border-radius: 12px;
+}
+
+/* адаптив */
+@media (max-width: 900px) {
+  .grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .toolbar-inner { min-height: 56px; }
+  .page { padding: 0 12px 24px; }
+  .grid-2 { grid-template-columns: 1fr; }
+}

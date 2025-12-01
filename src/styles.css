@@ -1,0 +1,71 @@
+/* ========== Глобальні базові стилі ========== */
+:root{
+  --page-max: 1080px;
+  --gap-xxs: 4px;
+  --gap-xs: 8px;
+  --gap-sm: 12px;
+  --gap-md: 16px;
+  --gap-lg: 24px;
+  --gap-xl: 32px;
+  --radius: 12px;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Контейнер сторінки: однаково для всіх */
+.page {
+  max-width: var(--page-max);
+  margin: var(--gap-lg) auto;
+  padding: 0 var(--gap-md);
+}
+
+/* Заголовки і вертикальний ритм */
+h1, h2, h3 { margin: 0 0 var(--gap-md); }
+section { margin-bottom: var(--gap-xl); }
+
+/* Утиліти відступів (корисно для дрібних правок) */
+.mt-sm{ margin-top: var(--gap-sm); } .mb-sm{ margin-bottom: var(--gap-sm); }
+.mt-md{ margin-top: var(--gap-md); } .mb-md{ margin-bottom: var(--gap-md); }
+.mt-lg{ margin-top: var(--gap-lg); } .mb-lg{ margin-bottom: var(--gap-lg); }
+
+/* Карти/панелі за замовчуванням */
+.mdc-card, .mat-mdc-card {
+  border-radius: var(--radius);
+  margin-bottom: var(--gap-lg);
+}
+
+/* Матеріал-форма: інпути тягнуться на ширину контейнера */
+.mat-mdc-form-field { width: 100%; }
+
+/* Таблиці Material: однакові відступи + легка тінь */
+.mat-mdc-table {
+  width: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--mat-elevation-1);
+  background: var(--mat-sys-surface);
+}
+.mat-mdc-header-row, .mat-mdc-row { height: 44px; }
+.mat-mdc-header-cell, .mat-mdc-cell {
+  padding: 0 var(--gap-md);
+}
+.mat-mdc-card {
+  padding: 16px;
+}
+/* Верхня панель/toolbar: нижній відступ від контенту */
+.mat-toolbar { margin-bottom: var(--gap-lg); }
+
+/* Кнопки в таблицях по правому краю */
+.actions-cell { text-align: right; }
+
+/* Станові елементи */
+.text-muted { color: rgba(0,0,0,.6); }
+.text-success { color: #2e7d32; }
+.text-error   { color: #c62828; }
+
+/* Адаптив: на вузьких екранах зменшуємо поля */
+@media (max-width: 640px) {
+  .page { margin: var(--gap-md) auto; padding: 0 var(--gap-sm); }
+  .mat-mdc-header-cell, .mat-mdc-cell { padding: 0 var(--gap-sm); }
+}

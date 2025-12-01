@@ -1,0 +1,104 @@
+<mat-toolbar color="primary" class="toolbar">
+  <div class="toolbar-inner page">
+    <h1 class="page-title">Доступні вибори</h1>
+    <span class="spacer"></span>
+
+    @if (!isOrganizer()) {
+      <button mat-raised-button color="accent" (click)="becomeOrganizer()">
+        <mat-icon>workspace_premium</mat-icon>
+        Стати організатором
+      </button>
+    } @else {
+      <a mat-raised-button color="accent" routerLink="/admin/elections">
+        <mat-icon>dashboard</mat-icon>
+        Панель організатора
+      </a>
+    }
+
+    <button mat-button (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      Вийти
+    </button>
+
+    <button mat-stroked-button (click)="load()">
+      <mat-icon>refresh</mat-icon>
+      Оновити
+    </button>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  <mat-card class="info-card">
+    <div class="info-title">Як працює цей розділ</div>
+    <div class="info-text">
+      Тут відображаються всі голосування, до яких ви маєте доступ.
+      Оберіть потрібні вибори, щоб перейти до сторінки голосування.
+    </div>
+  </mat-card>
+
+  @if (loading()) {
+    <div class="loading">
+      <mat-progress-spinner
+        mode="indeterminate"
+        diameter="28"
+      ></mat-progress-spinner>
+      <span>Завантаження…</span>
+    </div>
+  } @else {
+    @if (elections().length === 0) {
+      <mat-card class="empty">
+        Поки що немає доступних виборів.
+      </mat-card>
+    } @else {
+      <mat-card class="table-card">
+        <table mat-table [dataSource]="elections()" class="table mat-elevation-z1">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Назва</th>
+            <td mat-cell *matCellDef="let e">{{ e.Name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Статус</th>
+            <td mat-cell *matCellDef="let e">
+              <mat-chip [color]="statusColor(e)">
+                {{ statusLabel(e) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="period">
+            <th mat-header-cell *matHeaderCellDef>Період</th>
+            <td mat-cell *matCellDef="let e">
+              {{ period(e) }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let e" class="actions-cell">
+              @if (statusIsFinished(e)) {
+                <a
+                  mat-stroked-button
+                  [routerLink]="['/elections', e.BlockchainElectionId, 'results']"
+                >
+                  Підсумки
+                </a>
+              } @else {
+                <a
+                  mat-stroked-button
+                  color="primary"
+                  [routerLink]="['/elections', e.BlockchainElectionId]"
+                >
+                  Голосувати
+                </a>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </mat-card>
+    }
+  }
+</div>
